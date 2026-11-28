@@ -109,6 +109,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       `app${ortsPfad(ort.slug)}`,
       "lib/content/orte.ts",
       "components/Ortsseite.tsx",
+      /* Die Ortsseiten zeigen dieselben Abschnitte wie die Startseite. */
+      "components/golden-calm",
+      "lib/content/golden-calm.ts",
     ]),
   }));
 
