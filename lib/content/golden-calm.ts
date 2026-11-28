@@ -150,4 +150,5 @@ export const kontaktBand = {
   formularText: "Drei Angaben genügen – ich rufe zurück.",
   formularLink: "Ausführliches Formular mit Wunschzeit und Nachricht",
   kosten: { text: "Wer zahlt? Ablauf, Kosten und Erstattung", pfad: "/ablauf/" },
+  bewertungen: "Bewertungen auf Google lesen",
 } as const;

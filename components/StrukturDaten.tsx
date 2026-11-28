@@ -162,6 +162,8 @@ export default function StrukturDaten() {
     currenciesAccepted: "EUR",
     paymentAccepted: "Überweisung",
     founder: { "@id": `${seite.domain}/#nora` },
+    /* Eigene, bestaetigte Profile - nur echte Adressen, keine Platzhalter. */
+    sameAs: [kontakt.googleProfil],
     knowsLanguage: ["de", "nl", "en"],
   };
 

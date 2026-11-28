@@ -102,6 +102,8 @@ export type KontaktBand = {
   readonly smsLabel?: string;
   /** Die Kostenfrage kommt vor dem Anruf - Verweis auf Ablauf & Kosten. */
   readonly kosten?: { readonly text: string; readonly pfad: string };
+  /** Linktext zu den Google-Bewertungen (Adresse: kontakt.googleProfil). */
+  readonly bewertungen?: string;
 };
 
 /* Die deutschen Inhalte muessen zu den Formen passen. Diese Zeilen

@@ -98,6 +98,15 @@ export const kontakt = {
   mobilAnzeige: "0160 220 52 63",
 
   /**
+   * Google-Unternehmensprofil. Die cid-Adresse ist die dauerhafte Form -
+   * der share.google-Kurzlink leitet nur auf eine Suche weiter und kann sich
+   * aendern. Steht als `sameAs` im Schema (verknuepft die Website fuer
+   * Google eindeutig mit dem Profil) und als Bewertungs-Link im Kontaktband.
+   * Ein reiner Link: Erst beim Klick entsteht eine Verbindung zu Google.
+   */
+  googleProfil: "https://www.google.com/maps?cid=169829840205990266",
+
+  /**
    * SMS an die Mobilnummer. Ohne Vorbelegung des Textes - die Nachricht
    * schreibt der Absender selbst, das wirkt weniger nach Formular.
    *

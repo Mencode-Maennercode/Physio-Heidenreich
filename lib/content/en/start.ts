@@ -130,4 +130,5 @@ export const kontaktBand = {
   formularLink: "Full form with preferred time and message",
   smsLabel: "Text message",
   kosten: { text: "Who pays? Process, costs and reimbursement", pfad: "/en/how-it-works/" },
+  bewertungen: "Read reviews on Google",
 } as const;

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Mail, MessageSquare, Phone } from "lucide-react";
+import { Mail, MessageSquare, Phone, Star } from "lucide-react";
 import Formular from "@/components/kontakt/Formular";
 import MagnetKnopf from "./MagnetKnopf";
 import { kontaktBand as kontaktBandDe } from "@/lib/content/golden-calm";
@@ -121,6 +121,20 @@ export default function GcKontakt({
               >
                 {kontaktBand.kosten.text}
               </Link>
+            </p>
+          ) : null}
+
+          {kontaktBand.bewertungen ? (
+            <p className="mt-1 text-[0.98rem]" style={{ color: "#D2C6B9" }}>
+              <a
+                href={kontakt.googleProfil}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex min-h-[2.75rem] items-center gap-2 underline decoration-[#E0C79A]/40 underline-offset-4 transition-colors hover:text-[#FBF8F2]"
+              >
+                <Star className="size-4 flex-none" style={{ color: "var(--gc-gold)" }} aria-hidden="true" />
+                {kontaktBand.bewertungen}
+              </a>
             </p>
           ) : null}
 
