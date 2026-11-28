@@ -2,6 +2,58 @@ import type { MetadataRoute } from "next";
 import { rechtsnavigation, seite } from "@/lib/site-config";
 import { ortsPfad, ortsseiten } from "@/lib/content/orte";
 import { PAARE, UI } from "@/lib/sprache";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+
+/**
+ * Wann sich eine Seite zuletzt inhaltlich geaendert hat - aus Git, nicht
+ * vom Bautag.
+ *
+ * Vorher stand ueberall `new Date()`: Jede Seite trug bei jedem Build ein
+ * neues Datum, auch wenn sich an ihr nichts getan hatte. Google erkennt
+ * das und ignoriert lastmod dann ganz. Jetzt zaehlt nur die letzte
+ * Aenderung an den Dateien, aus denen die Seite tatsaechlich besteht.
+ *
+ * Gebaut wird VOR dem Commit (out/ wird mitcommittet, siehe README). Was
+ * gerade geaendert, aber noch nicht committet ist, bekaeme sonst das Datum
+ * des vorigen Commits - deshalb gilt fuer solche Dateien "jetzt".
+ */
+function geaendert(dateien: string[]): Date | undefined {
+  const vorhanden = dateien.filter((d) => existsSync(d));
+  if (vorhanden.length === 0) return undefined;
+  try {
+    const offen = execFileSync(
+      "git",
+      ["status", "--porcelain", "--", ...vorhanden],
+      { encoding: "utf8" },
+    ).trim();
+    if (offen) return new Date();
+    const iso = execFileSync(
+      "git",
+      ["log", "-1", "--format=%cI", "--", ...vorhanden],
+      { encoding: "utf8" },
+    ).trim();
+    return iso ? new Date(iso) : undefined;
+  } catch {
+    // Kein Git (z. B. Bau aus einem Archiv): lieber kein Datum als ein falsches.
+    return undefined;
+  }
+}
+
+/** Quelldateien je Pfad: der Seitenordner plus die Inhaltsdatei dazu. */
+function quellen(pfad: string): string[] {
+  const ordner =
+    pfad === "/" ? "app/page.tsx" : pfad === "/en/" ? "app/en/page.tsx" : `app${pfad}`;
+  const name = pfad.replace(/^\/(en\/)?/, "").replace(/\/$/, "");
+  const inhalt = pfad.startsWith("/en")
+    ? `lib/content/en/${name === "en" || !name ? "start" : "seiten"}.ts`
+    : `lib/content/${name || "start"}.ts`;
+  const extra =
+    pfad === "/" || pfad === "/en/"
+      ? ["components/golden-calm", "lib/content/golden-calm.ts"]
+      : [];
+  return [ordner, inhalt, ...extra];
+}
 
 /**
  * Erzeugt sitemap.xml beim Bauen.
@@ -18,8 +70,6 @@ import { PAARE, UI } from "@/lib/sprache";
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const heute = new Date();
-
   const sprachpaar = (de: string, en: string) => ({
     languages: {
       "de-DE": `${seite.domain}${de}`,
@@ -27,17 +77,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   });
 
-  /* Deutsche Seiten - die Hauptfassung, deshalb die hoeheren Werte. */
+  /* Deutsche Seiten. changefreq und priority fehlen bewusst: Google
+     ignoriert beide. */
   const deutsch = UI.de.navigation.map((eintrag) => {
     const en = PAARE[eintrag.pfad];
     return {
       url: `${seite.domain}${eintrag.pfad}`,
-      lastModified: heute,
-      changeFrequency: (eintrag.pfad === "/" ? "monthly" : "yearly") as
-        | "monthly"
-        | "yearly",
-      priority:
-        eintrag.pfad === "/" ? 1 : eintrag.pfad === "/ablauf/" ? 0.9 : 0.8,
+      lastModified: geaendert(quellen(eintrag.pfad)),
       ...(en ? { alternates: sprachpaar(eintrag.pfad, en) } : {}),
     };
   });
@@ -48,9 +94,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const de = Object.keys(PAARE).find((k) => PAARE[k] === eintrag.pfad);
     return {
       url: `${seite.domain}${eintrag.pfad}`,
-      lastModified: heute,
-      changeFrequency: "yearly" as const,
-      priority: eintrag.pfad === "/en/" ? 0.7 : 0.5,
+      lastModified: geaendert(quellen(eintrag.pfad)),
       ...(de ? { alternates: sprachpaar(de, eintrag.pfad) } : {}),
     };
   });
@@ -61,9 +105,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
      die es ankommt. */
   const orte = ortsseiten.map((ort) => ({
     url: `${seite.domain}${ortsPfad(ort.slug)}`,
-    lastModified: heute,
-    changeFrequency: "monthly" as const,
-    priority: 0.9,
+    lastModified: geaendert([
+      `app${ortsPfad(ort.slug)}`,
+      "lib/content/orte.ts",
+      "components/Ortsseite.tsx",
+    ]),
   }));
 
   /* Rechtstexte und einfache Sprache - nur auf Deutsch, ohne Sprachpaar. */
@@ -71,9 +117,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     .filter((eintrag) => !eintrag.pfad.startsWith("/en"))
     .map((eintrag) => ({
       url: `${seite.domain}${eintrag.pfad}`,
-      lastModified: heute,
-      changeFrequency: "yearly" as const,
-      priority: 0.3,
+      lastModified: geaendert([`app${eintrag.pfad}`]),
     }));
 
   return [...deutsch, ...orte, ...englisch, ...weitere];
