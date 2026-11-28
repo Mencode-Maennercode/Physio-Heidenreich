@@ -184,9 +184,9 @@ export const terminHinweis: {
   bisWann: string;
 } | null = {
   text: "Wieder freie Termine ab",
-  betonung: "1. Oktober 2026",
+  betonung: "1. Januar 2027",
   /* ISO-Datum. Ab diesem Tag blendet sich der Streifen selbst aus. */
-  bisWann: "2026-10-01",
+  bisWann: "2027-01-01",
 };
 
 /**
