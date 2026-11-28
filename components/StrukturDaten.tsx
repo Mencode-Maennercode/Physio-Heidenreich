@@ -159,7 +159,6 @@ export default function StrukturDaten() {
       { name: "Anleitung von Angehörigen" },
     ].map((eintrag) => ({ "@type": "MedicalTherapy", ...eintrag })),
     medicalSpecialty: "Physiotherapy",
-    priceRange: "$$",
     currenciesAccepted: "EUR",
     paymentAccepted: "Überweisung",
     founder: { "@id": `${seite.domain}/#nora` },

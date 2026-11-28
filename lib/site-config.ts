@@ -41,7 +41,7 @@ export const seite = {
    * Umgekehrt findet, wer den Namen kennt, die Seite ohnehin.
    */
   seoTitel:
-    "Physiotherapie Hausbesuch Kreis Ahrweiler | Mobile Physiotherapie Nora Heidenreich",
+    "Physiotherapie Hausbesuch Kreis Ahrweiler – Nora Heidenreich",
 
   /** Suchworte, die zum Angebot passen - jedes davon nachpruefbar wahr. */
   schlagworte: [
