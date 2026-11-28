@@ -116,6 +116,7 @@ export const leistungen = {
       text: "Elastisches Tape zur Entlastung von Muskeln und Gelenken – unterstützend bei Beschwerden und zur Stabilisierung im Alltag.",
     },
   ],
+  weiter: { text: "Was ich bei Ihnen zu Hause genau mache", pfad: "/behandlung/" },
 } as const;
 
 export const ueberMich = {
@@ -136,6 +137,7 @@ export const ueberMich = {
     { label: "Schwerpunkt", wert: "Neurologische Rehabilitation" },
     { label: "Einsatzgebiet", wert: "Kreis Ahrweiler und Umgebung" },
   ],
+  weiter: { text: "Mehr über mich und meinen Werdegang", pfad: "/ueber-mich/" },
 } as const;
 
 export const kontaktBand = {
@@ -147,4 +149,5 @@ export const kontaktBand = {
   formularTitel: "Lieber schreiben?",
   formularText: "Drei Angaben genügen – ich rufe zurück.",
   formularLink: "Ausführliches Formular mit Wunschzeit und Nachricht",
+  kosten: { text: "Wer zahlt? Ablauf, Kosten und Erstattung", pfad: "/ablauf/" },
 } as const;

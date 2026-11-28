@@ -3,6 +3,7 @@
 import Bild from "@/components/Bild";
 import WortAuftritt from "@/components/motion/WortAuftritt";
 import ParallaxBild from "./ParallaxBild";
+import GcWeiter from "./GcWeiter";
 import { person as personDe, ueberMich as ueberMichDe } from "@/lib/content/golden-calm";
 import type { Person, UeberMich } from "@/lib/content/typen";
 
@@ -140,6 +141,10 @@ export default function GcUeberMich({
               </div>
             ))}
           </div>
+
+          {ueberMich.weiter ? (
+            <GcWeiter {...ueberMich.weiter} className="mt-6 sm:mt-8" />
+          ) : null}
         </div>
       </div>
     </section>

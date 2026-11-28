@@ -5,6 +5,7 @@ import TiltKarte from "./TiltKarte";
 import WortAuftritt from "@/components/motion/WortAuftritt";
 import ScrollReveal from "./ScrollReveal";
 import GcSchiene from "./GcSchiene";
+import GcWeiter from "./GcWeiter";
 import { leistungen as leistungenDe } from "@/lib/content/golden-calm";
 import type { Leistungen } from "@/lib/content/typen";
 
@@ -94,6 +95,10 @@ export default function GcLeistungen({
             ))}
           </GcSchiene>
         </ScrollReveal>
+
+        {leistungen.weiter ? (
+          <GcWeiter {...leistungen.weiter} className="mt-8 sm:mt-12" />
+        ) : null}
       </div>
     </section>
   );

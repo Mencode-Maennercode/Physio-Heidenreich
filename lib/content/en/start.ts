@@ -100,6 +100,7 @@ export const leistungen = {
       text: "Elastic tape to relieve muscles and joints – supportive for complaints and for stability in daily life.",
     },
   ],
+  weiter: { text: "What I do at your home in detail", pfad: "/en/treatments/" },
 } as const;
 
 export const ueberMich = {
@@ -115,6 +116,7 @@ export const ueberMich = {
     { label: "Focus", wert: "Neurological rehabilitation" },
     { label: "Area", wert: "Ahrweiler district and surroundings" },
   ],
+  weiter: { text: "More about me and my background", pfad: "/en/about/" },
 } as const;
 
 export const kontaktBand = {
@@ -127,4 +129,5 @@ export const kontaktBand = {
   formularText: "Send me an e-mail or a text message - I get back to you.",
   formularLink: "Full form with preferred time and message",
   smsLabel: "Text message",
+  kosten: { text: "Who pays? Process, costs and reimbursement", pfad: "/en/how-it-works/" },
 } as const;

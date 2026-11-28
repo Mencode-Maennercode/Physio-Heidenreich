@@ -73,6 +73,8 @@ export type Leistungen = {
     readonly titel: string;
     readonly text: string;
   }[];
+  /** Verweis auf die ausfuehrliche Seite, unter den Karten. */
+  readonly weiter?: { readonly text: string; readonly pfad: string };
 };
 
 export type UeberMich = {
@@ -83,6 +85,7 @@ export type UeberMich = {
     readonly label: string;
     readonly wert: string;
   }[];
+  readonly weiter?: { readonly text: string; readonly pfad: string };
 };
 
 export type KontaktBand = {
@@ -97,6 +100,8 @@ export type KontaktBand = {
   /* Nur fuer die englische Fassung genutzt (kein Formular dort, siehe
      GcKontakt.tsx) - deshalb optional, das Deutsche braucht es nicht. */
   readonly smsLabel?: string;
+  /** Die Kostenfrage kommt vor dem Anruf - Verweis auf Ablauf & Kosten. */
+  readonly kosten?: { readonly text: string; readonly pfad: string };
 };
 
 /* Die deutschen Inhalte muessen zu den Formen passen. Diese Zeilen

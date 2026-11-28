@@ -111,6 +111,19 @@ export default function GcKontakt({
             {kontaktBand.sprechzeiten}
           </p>
 
+          {/* Die Kostenfrage steht vor dem Anruf - die Antwort liegt auf
+              /ablauf/, war von hier aus aber nicht zu finden. */}
+          {kontaktBand.kosten ? (
+            <p className="mt-4 text-[0.98rem]" style={{ color: "#D2C6B9" }}>
+              <Link
+                href={kontaktBand.kosten.pfad}
+                className="inline-flex min-h-[2.75rem] items-center underline decoration-[#E0C79A]/40 underline-offset-4 transition-colors hover:text-[#FBF8F2]"
+              >
+                {kontaktBand.kosten.text}
+              </Link>
+            </p>
+          ) : null}
+
           {/* Nur Deutsch, wie die Ortsseiten selbst (siehe Fusszeile.tsx).
               Bisher verlinkte die Startseite die Ortsseiten nur ueber die
               Fusszeile - ein Link im eigentlichen Inhalt zaehlt bei
