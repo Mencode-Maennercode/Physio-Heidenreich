@@ -8,6 +8,9 @@ import { KI_VIDEOS } from "@/lib/ki-medien";
 import { breiten } from "@/lib/bilder";
 import { cn } from "@/lib/utils";
 
+/** Videos, fuer die es eine eigene, kleinere Handy-Fassung gibt. */
+const MOBIL = new Set(["hero"]);
+
 /**
  * Video, das auch stillstehen kann.
  *
@@ -25,6 +28,7 @@ export default function RuhigesVideo({
   videoKlasse,
   schleife = true,
   bedienbar = true,
+  vorrang = false,
 }: {
   name: "hero" | "behandlung" | "ablauf";
   /** Was zu sehen ist - fuer alle, die das Bild nicht sehen. */
@@ -52,10 +56,48 @@ export default function RuhigesVideo({
    * Voreinstellung und die Ausnahme muss ausdruecklich gesetzt werden.
    */
   bedienbar?: boolean;
+  /** Erstes sichtbares Element der Seite: Standbild mit Vorrang laden. */
+  vorrang?: boolean;
 }) {
   const ruhig = useRuhig();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [laeuft, setzeLaeuft] = useState(true);
+  const [bereit, setzeBereit] = useState(false);
+  const [sichtbar, setzeSichtbar] = useState(false);
+
+  /*
+    Das Video kommt erst NACH der Seite.
+
+    Vorher startete es sofort und konkurrierte auf dem Handy mit allem
+    anderen um die Leitung: Das groesste sichtbare Element erschien erst
+    nach 5,5-6,4 s (Lighthouse, mobil). Jetzt steht zuerst das Standbild da
+    (klein, AVIF, mit Vorrang geladen), und das Video wird erst eingehaengt,
+    wenn die Seite fertig geladen ist und der Browser Luft hat. Es blendet
+    ueber das Standbild, sobald es wirklich laeuft - da das Standbild fast
+    genau das erste Videobild ist, sieht man keinen Sprung, nur Bewegung,
+    die einsetzt.
+  */
+  useEffect(() => {
+    if (ruhig) return;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    const los = () => {
+      if ("requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(() => setzeBereit(true), {
+          timeout: 1500,
+        });
+      } else {
+        timerId = setTimeout(() => setzeBereit(true), 200);
+      }
+    };
+    if (document.readyState === "complete") los();
+    else window.addEventListener("load", los, { once: true });
+    return () => {
+      window.removeEventListener("load", los);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) clearTimeout(timerId);
+    };
+  }, [ruhig]);
 
   // Wird die Einstellung waehrend des Besuchs geaendert, soll das Video sofort
   // reagieren - nicht erst beim naechsten Seitenaufruf.
@@ -90,7 +132,8 @@ export default function RuhigesVideo({
         src={poster}
         alt={beschreibung}
         className={cn("h-full w-full object-cover", videoKlasse)}
-        fetchPriority="high"
+        fetchPriority={vorrang ? "high" : undefined}
+        loading={vorrang ? "eager" : "lazy"}
         decoding="async"
       />
     </picture>
@@ -123,22 +166,41 @@ export default function RuhigesVideo({
 
   return (
     <div className={cn("relative overflow-hidden", className)}>
-      <video
-        ref={videoRef}
-        className={cn("h-full w-full object-cover", videoKlasse)}
-        // Ein Video ohne Ton ist eine bewegte Illustration, keine Medienwiedergabe -
-        // deshalb bekommt es keine Bedienleiste, nur den Pause-Knopf unten.
-        autoPlay
-        muted
-        loop={schleife}
-        playsInline
-        preload="metadata"
-        poster={poster}
-        aria-label={beschreibung}
-        onEnded={() => setzeLaeuft(false)}
-      >
-        <source src={`/media/video/${name}.mp4`} type="video/mp4" />
-      </video>
+      <div data-buehne className="absolute inset-0">
+        {standbild}
+        {bereit ? (
+          <video
+            ref={videoRef}
+            className={cn(
+              "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
+              sichtbar ? "opacity-100" : "opacity-0",
+              videoKlasse,
+            )}
+            // Ein Video ohne Ton ist eine bewegte Illustration, keine Medienwiedergabe -
+            // deshalb bekommt es keine Bedienleiste, nur den Pause-Knopf unten.
+            autoPlay
+            muted
+            loop={schleife}
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            onPlaying={() => setzeSichtbar(true)}
+            onEnded={() => setzeLaeuft(false)}
+          >
+            {/* Handy: kleinere Fassung (960 px, ~300 KB statt ~790 KB). Die
+            Angabe `media` an <source> werten alle aktuellen Browser aus;
+            einer, der es nicht tut, nimmt einfach die erste passende. */}
+            {MOBIL.has(name) ? (
+              <source
+                src={`/media/video/${name}-mobil.mp4`}
+                type="video/mp4"
+                media="(max-width: 767px)"
+              />
+            ) : null}
+            <source src={`/media/video/${name}.mp4`} type="video/mp4" />
+          </video>
+        ) : null}
+      </div>
 
       {bedienbar ? (
         <button

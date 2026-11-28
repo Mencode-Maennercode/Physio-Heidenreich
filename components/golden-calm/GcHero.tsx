@@ -77,7 +77,10 @@ export default function GcHero({
     () => {
       if (ruhig || !rahmen.current) return;
 
-      const bild = rahmen.current.querySelector(".gc-hero-video video");
+      /* Die Buehne traegt Standbild UND Video - das Video wird erst nach
+         dem Laden eingehaengt (RuhigesVideo.tsx) und waere beim ersten
+         Durchlauf hier noch gar nicht da. */
+      const bild = rahmen.current.querySelector(".gc-hero-video [data-buehne]");
       if (!bild) return;
 
       gsap.fromTo(
@@ -166,6 +169,7 @@ export default function GcHero({
           <div className="relative h-full w-full sm:aspect-video sm:h-auto sm:max-h-full sm:w-[62%] sm:self-center lg:w-[56%]">
             <RuhigesVideo
               name="hero"
+              vorrang
               beschreibung={videoBeschreibung}
               className="absolute inset-0 h-full w-full"
               /* Die Verschiebung um 12 % nach rechts stammt aus der Zeit,
